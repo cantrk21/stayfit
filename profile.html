@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — StayFit</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/profile.js"></script>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="container">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-subtitle">Enter your personal details to auto-calculate BMI and daily calorie needs.</p>
+
+    <div id="stats"></div>
+
+    <div class="grid grid-2 mt-2">
+      <div class="card">
+        <h2 class="card-title">Personal Information</h2>
+        <div id="alert"></div>
+        <form id="profileForm">
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" min="10" max="100" required />
+          </div>
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" required>
+              <option value="">Select</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" min="100" max="250" required />
+          </div>
+          <div class="form-group">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" min="30" max="250" step="0.1" required />
+          </div>
+          <div class="form-group">
+            <label for="activity">Activity Level</label>
+            <select id="activity">
+              <option value="sedentary">Sedentary (desk job)</option>
+              <option value="light">Light (1-3 days/week)</option>
+              <option value="moderate" selected>Moderate (3-5 days/week)</option>
+              <option value="active">Active (6-7 days/week)</option>
+              <option value="veryactive">Very Active (2x daily)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="goal">Goal</label>
+            <select id="goal">
+              <option value="lose">Lose Weight</option>
+              <option value="maintain" selected>Maintain Weight</option>
+              <option value="gain">Gain Weight / Muscle</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Save</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Weight Tracking</h2>
+        <p class="text-muted" style="margin-bottom:1rem;">Log your current weight to track changes on the dashboard.</p>
+        <form id="weightForm" class="flex" style="gap:0.6rem;">
+          <input type="number" id="weightInput" placeholder="Weight (kg)" step="0.1" min="30" max="250" style="flex:1;padding:0.7rem 0.9rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);" required />
+          <button type="submit" class="btn">Add</button>
+        </form>
+        <div id="weightList" class="mt-2"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script>
+    const user = requireAuth();
+    if (user) {
+      renderNavbar('profile');
+      renderFooter();
+
+      // Pre-fill form with existing profile
+      const p = user.profile || {};
+      if (p.age) document.getElementById('age').value = p.age;
+      if (p.gender) document.getElementById('gender').value = p.gender;
+      if (p.height) document.getElementById('height').value = p.height;
+      if (p.weight) document.getElementById('weight').value = p.weight;
+      if (p.activity) document.getElementById('activity').value = p.activity;
+      if (p.goal) document.getElementById('goal').value = p.goal;
+
+      renderProfileStats(user);
+
+      document.getElementById('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const updated = DB.updateUser(user.email, {
+          profile: {
+            age: parseInt(document.getElementById('age').value),
+            gender: document.getElementById('gender').value,
+            height: parseFloat(document.getElementById('height').value),
+            weight: parseFloat(document.getElementById('weight').value),
+            activity: document.getElementById('activity').value,
+            goal: document.getElementById('goal').value
+          }
+        });
+        showAlert('alert', 'Profile saved successfully!', 'success');
+        renderProfileStats(updated);
+      });
+
+      // Weight logging
+      function renderWeights() {
+        const list = DB.getWeights(user.email).sort((a,b) => b.date.localeCompare(a.date));
+        const box = document.getElementById('weightList');
+        if (!list.length) {
+          box.innerHTML = '<p class="text-muted">No weight entries yet.</p>';
+          return;
+        }
+        box.innerHTML = `
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Date</th><th>Weight (kg)</th><th></th></tr></thead>
+              <tbody>
+                ${list.slice(0,8).map(w => `
+                  <tr>
+                    <td>${w.date}</td>
+                    <td><strong>${w.kg}</strong></td>
+                    <td><button class="btn btn-danger btn-small" onclick="deleteWeight('${w.id}')">Delete</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      document.getElementById('weightForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kg = parseFloat(document.getElementById('weightInput').value);
+        const list = DB.getWeights(user.email);
+        const today = DB.today();
+        const existing = list.find(w => w.date === today);
+        if (existing) {
+          existing.kg = kg;
+        } else {
+          list.push({ id: DB.uid(), date: today, kg });
+        }
+        DB.saveWeights(user.email, list);
+        document.getElementById('weightInput').value = '';
+        renderWeights();
+      });
+
+      window.deleteWeight = function(id) {
+        const list = DB.getWeights(user.email).filter(w => w.id !== id);
+        DB.saveWeights(user.email, list);
+        renderWeights();
+      };
+
+      renderWeights();
+    }
+  </script>
+</body>
+</html>
