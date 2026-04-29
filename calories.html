@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calories — StayFit</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="assets/foods.js"></script>
+  <script src="js/profile.js"></script>
+  <style>
+    .autocomplete { position: relative; }
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+    .autocomplete-item {
+      padding: 0.6rem 0.9rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .autocomplete-item:hover { background: var(--surface-2); }
+    .autocomplete-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="container">
+    <h1 class="page-title">Calorie Tracker</h1>
+    <p class="page-subtitle">Log your daily meals and keep track of calories and macros.</p>
+
+    <div id="dailySummary"></div>
+
+    <div class="grid grid-2 mt-2">
+      <div class="card">
+        <h2 class="card-title">Add Food</h2>
+        <div id="alert"></div>
+        <form id="foodForm">
+          <div class="form-group autocomplete">
+            <label for="foodName">Food</label>
+            <input type="text" id="foodName" placeholder="e.g. Chicken Breast" autocomplete="off" required />
+            <div id="suggestions" class="autocomplete-list hidden"></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label for="grams">Amount (grams)</label>
+              <input type="number" id="grams" min="1" max="2000" value="100" required />
+            </div>
+            <div class="form-group">
+              <label for="meal">Meal</label>
+              <select id="meal">
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+                <option value="Snack">Snack</option>
+              </select>
+            </div>
+          </div>
+          <div id="preview" class="alert alert-info hidden"></div>
+          <button type="submit" class="btn">Add to Daily Log</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Quick Calorie Calculator</h2>
+        <p class="text-muted" style="margin-bottom:1rem;">Pick a food and enter the grams to see the calculation instantly.</p>
+        <div class="form-group">
+          <label for="calcFood">Food</label>
+          <select id="calcFood"></select>
+        </div>
+        <div class="form-group">
+          <label for="calcGrams">Grams</label>
+          <input type="number" id="calcGrams" value="100" min="1" />
+        </div>
+        <div id="calcResult"></div>
+      </div>
+    </div>
+
+    <div class="card mt-2">
+      <div class="flex-between" style="margin-bottom:1rem;">
+        <h2 class="card-title" style="margin-bottom:0;">Daily Log</h2>
+        <input type="date" id="dateFilter" style="padding:0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
+      </div>
+      <div id="foodList"></div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script>
+    const user = requireAuth();
+    if (user) {
+      renderNavbar('calories');
+      renderFooter();
+
+      // Populate calculator select
+      const calcSel = document.getElementById('calcFood');
+      FOOD_DB.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.name;
+        opt.textContent = `${f.name} (${f.cal} kcal/100g)`;
+        calcSel.appendChild(opt);
+      });
+
+      function updateCalc() {
+        const name = calcSel.value;
+        const grams = parseFloat(document.getElementById('calcGrams').value) || 0;
+        const food = FOOD_DB.find(f => f.name === name);
+        if (!food) return;
+        const factor = grams / 100;
+        document.getElementById('calcResult').innerHTML = `
+          <div class="stat-card" style="text-align:left;border-left-color:var(--accent);">
+            <div class="stat-label">${grams}g ${food.name}</div>
+            <div class="stat-value">${(food.cal * factor).toFixed(0)} kcal</div>
+            <small class="text-muted">
+              Protein: <strong>${(food.protein * factor).toFixed(1)}g</strong> •
+              Carbs: <strong>${(food.carbs * factor).toFixed(1)}g</strong> •
+              Fat: <strong>${(food.fat * factor).toFixed(1)}g</strong>
+            </small>
+          </div>
+        `;
+      }
+      calcSel.addEventListener('change', updateCalc);
+      document.getElementById('calcGrams').addEventListener('input', updateCalc);
+      updateCalc();
+
+      // Default date filter to today
+      const dateInput = document.getElementById('dateFilter');
+      dateInput.value = DB.today();
+      dateInput.addEventListener('change', render);
+
+      // Autocomplete
+      const foodNameInput = document.getElementById('foodName');
+      const suggBox = document.getElementById('suggestions');
+
+      foodNameInput.addEventListener('input', () => {
+        const q = foodNameInput.value.toLowerCase().trim();
+        if (!q) { suggBox.classList.add('hidden'); return; }
+        const matches = FOOD_DB.filter(f => f.name.toLowerCase().includes(q)).slice(0, 6);
+        if (!matches.length) { suggBox.classList.add('hidden'); return; }
+        suggBox.innerHTML = matches.map(f =>
+          `<div class="autocomplete-item" data-name="${f.name}">${f.name} <small class="text-muted">(${f.cal} kcal/100g)</small></div>`
+        ).join('');
+        suggBox.classList.remove('hidden');
+      });
+
+      suggBox.addEventListener('click', (e) => {
+        const item = e.target.closest('.autocomplete-item');
+        if (!item) return;
+        foodNameInput.value = item.dataset.name;
+        suggBox.classList.add('hidden');
+        updatePreview();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.autocomplete')) suggBox.classList.add('hidden');
+      });
+
+      function updatePreview() {
+        const name = foodNameInput.value.trim();
+        const grams = parseFloat(document.getElementById('grams').value) || 0;
+        const food = FOOD_DB.find(f => f.name.toLowerCase() === name.toLowerCase());
+        const box = document.getElementById('preview');
+        if (!food) { box.classList.add('hidden'); return; }
+        const factor = grams / 100;
+        box.classList.remove('hidden');
+        box.innerHTML = `This portion: <strong>${(food.cal * factor).toFixed(0)} kcal</strong> | P: ${(food.protein*factor).toFixed(1)}g | C: ${(food.carbs*factor).toFixed(1)}g | F: ${(food.fat*factor).toFixed(1)}g`;
+      }
+
+      document.getElementById('grams').addEventListener('input', updatePreview);
+      foodNameInput.addEventListener('change', updatePreview);
+
+      document.getElementById('foodForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = foodNameInput.value.trim();
+        const grams = parseFloat(document.getElementById('grams').value);
+        const meal = document.getElementById('meal').value;
+        const food = FOOD_DB.find(f => f.name.toLowerCase() === name.toLowerCase());
+        if (!food) {
+          showAlert('alert', 'Please select a food from the list.');
+          return;
+        }
+        const factor = grams / 100;
+        const list = DB.getFoods(user.email);
+        list.push({
+          id: DB.uid(),
+          name: food.name,
+          grams,
+          meal,
+          cal: Math.round(food.cal * factor),
+          protein: +(food.protein * factor).toFixed(1),
+          carbs: +(food.carbs * factor).toFixed(1),
+          fat: +(food.fat * factor).toFixed(1),
+          date: dateInput.value || DB.today()
+        });
+        DB.saveFoods(user.email, list);
+        foodNameInput.value = '';
+        document.getElementById('preview').classList.add('hidden');
+        showAlert('alert', 'Food added!', 'success');
+        render();
+      });
+
+      function render() {
+        const date = dateInput.value;
+        const list = DB.getFoods(user.email).filter(f => f.date === date);
+        const box = document.getElementById('foodList');
+
+        if (!list.length) {
+          box.innerHTML = '<p class="text-muted text-center">No food entries for this date.</p>';
+        } else {
+          const meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+          let html = '';
+          meals.forEach(m => {
+            const items = list.filter(f => f.meal === m);
+            if (!items.length) return;
+            const mealTotal = items.reduce((a, f) => a + f.cal, 0);
+            html += `<h3 style="margin:1rem 0 0.5rem;color:var(--primary);">${m} <small class="text-muted">— ${mealTotal} kcal</small></h3>`;
+            html += `<div class="table-wrapper"><table>
+              <thead><tr><th>Food</th><th>Grams</th><th>Calories</th><th>P/C/F</th><th></th></tr></thead>
+              <tbody>`;
+            items.forEach(f => {
+              html += `<tr>
+                <td><strong>${f.name}</strong></td>
+                <td>${f.grams} g</td>
+                <td><span class="badge badge-primary">${f.cal} kcal</span></td>
+                <td class="text-muted">${f.protein} / ${f.carbs} / ${f.fat}</td>
+                <td><button class="btn btn-danger btn-small" onclick="delFood('${f.id}')">Delete</button></td>
+              </tr>`;
+            });
+            html += '</tbody></table></div>';
+          });
+          box.innerHTML = html;
+        }
+
+        // Daily totals
+        const totalCal = list.reduce((a, f) => a + f.cal, 0);
+        const totalP = list.reduce((a, f) => a + f.protein, 0);
+        const totalC = list.reduce((a, f) => a + f.carbs, 0);
+        const totalF = list.reduce((a, f) => a + f.fat, 0);
+
+        const p = user.profile || {};
+        const bmr = calcBMR(p.gender, p.weight, p.height, p.age);
+        const tdee = bmr ? bmr * activityFactor(p.activity) : null;
+        const target = tdee ? goalAdjust(tdee, p.goal) : null;
+        const remaining = target ? Math.round(target - totalCal) : null;
+
+        document.getElementById('dailySummary').innerHTML = `
+          <div class="grid grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Total Calories</div>
+              <div class="stat-value">${totalCal}</div>
+              <small class="text-muted">kcal</small>
+            </div>
+            <div class="stat-card" style="border-left-color:var(--accent);">
+              <div class="stat-label">Protein</div>
+              <div class="stat-value" style="color:var(--accent);">${totalP.toFixed(1)}</div>
+              <small class="text-muted">grams</small>
+            </div>
+            <div class="stat-card" style="border-left-color:#f39c12;">
+              <div class="stat-label">Carbs</div>
+              <div class="stat-value" style="color:#f39c12;">${totalC.toFixed(1)}</div>
+              <small class="text-muted">grams</small>
+            </div>
+            <div class="stat-card" style="border-left-color:#9b59b6;">
+              <div class="stat-label">Remaining Goal</div>
+              <div class="stat-value" style="color:#9b59b6;">${remaining !== null ? remaining : '—'}</div>
+              <small class="text-muted">${target ? 'goal: ' + Math.round(target) + ' kcal' : 'profile incomplete'}</small>
+            </div>
+          </div>
+        `;
+      }
+
+      window.delFood = function(id) {
+        DB.saveFoods(user.email, DB.getFoods(user.email).filter(f => f.id !== id));
+        render();
+      };
+
+      render();
+    }
+  </script>
+</body>
+</html>
