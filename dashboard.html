@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — StayFit</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/profile.js"></script>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="container">
+    <h1 class="page-title" id="welcomeMsg">Hello!</h1>
+    <p class="page-subtitle">Take a look at your weekly progress. Consistency is the key 💪</p>
+
+    <div id="topStats"></div>
+
+    <div class="grid grid-2 mt-2">
+      <div class="chart-box">
+        <h3>🍽️ Last 7 Days — Daily Calorie Intake</h3>
+        <canvas id="calChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>⚖️ Weight Change</h3>
+        <canvas id="weightChart"></canvas>
+      </div>
+    </div>
+
+    <div class="grid grid-2 mt-2">
+      <div class="chart-box">
+        <h3>🏋️ Weekly Workout Frequency</h3>
+        <canvas id="workoutChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>🥗 Macronutrient Distribution (Today)</h3>
+        <canvas id="macroChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card mt-2">
+      <h2 class="card-title">Recent Activity</h2>
+      <div id="recentActivity"></div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script>
+    const user = requireAuth();
+    if (user) {
+      renderNavbar('dashboard');
+      renderFooter();
+
+      document.getElementById('welcomeMsg').textContent = `Hello, ${user.name}! 👋`;
+
+      const p = user.profile || {};
+      const bmi = calcBMI(p.weight, p.height);
+      const bmr = calcBMR(p.gender, p.weight, p.height, p.age);
+      const tdee = bmr ? bmr * activityFactor(p.activity) : null;
+      const target = tdee ? goalAdjust(tdee, p.goal) : null;
+
+      // --- Top stats ---
+      const today = DB.today();
+      const todayCal = DB.getFoods(user.email).filter(f => f.date === today).reduce((a,f) => a+f.cal, 0);
+      const totalWorkouts = DB.getWorkouts(user.email).length;
+      const weightList = DB.getWeights(user.email).sort((a,b)=>a.date.localeCompare(b.date));
+      const currentWeight = weightList.length ? weightList[weightList.length-1].kg : (p.weight || '—');
+
+      document.getElementById('topStats').innerHTML = `
+        <div class="grid grid-4">
+          <div class="stat-card">
+            <div class="stat-label">Today's Calories</div>
+            <div class="stat-value">${todayCal}</div>
+            <small class="text-muted">${target ? '/ ' + Math.round(target) + ' kcal' : 'no goal set'}</small>
+          </div>
+          <div class="stat-card" style="border-left-color:var(--accent);">
+            <div class="stat-label">BMI</div>
+            <div class="stat-value" style="color:var(--accent);">${bmi ? bmi.toFixed(1) : '—'}</div>
+            <small class="text-muted">${bmi ? bmiCategory(bmi).label : 'profile incomplete'}</small>
+          </div>
+          <div class="stat-card" style="border-left-color:#f39c12;">
+            <div class="stat-label">Current Weight</div>
+            <div class="stat-value" style="color:#f39c12;">${currentWeight}</div>
+            <small class="text-muted">kg</small>
+          </div>
+          <div class="stat-card" style="border-left-color:#9b59b6;">
+            <div class="stat-label">Total Workouts</div>
+            <div class="stat-value" style="color:#9b59b6;">${totalWorkouts}</div>
+            <small class="text-muted">entries</small>
+          </div>
+        </div>
+      `;
+
+      // --- Theme-aware chart colours ---
+      const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+      const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+      Chart.defaults.color = textColor;
+      Chart.defaults.borderColor = gridColor;
+
+      // --- 1) Last 7 days calorie intake ---
+      const last7 = DB.lastNDays(7);
+      const foodData = DB.getFoods(user.email);
+      const calPerDay = last7.map(d => foodData.filter(f => f.date === d).reduce((a,f)=>a+f.cal, 0));
+
+      new Chart(document.getElementById('calChart'), {
+        type: 'bar',
+        data: {
+          labels: last7.map(d => d.slice(5)),
+          datasets: [{
+            label: 'Calories',
+            data: calPerDay,
+            backgroundColor: '#2563eb',
+            borderRadius: 6
+          }, ...(target ? [{
+            label: 'Goal',
+            data: last7.map(() => Math.round(target)),
+            type: 'line',
+            borderColor: '#10b981',
+            borderDash: [6, 6],
+            pointRadius: 0,
+            fill: false
+          }] : [])]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // --- 2) Weight change ---
+      new Chart(document.getElementById('weightChart'), {
+        type: 'line',
+        data: {
+          labels: weightList.map(w => w.date.slice(5)),
+          datasets: [{
+            label: 'Weight (kg)',
+            data: weightList.map(w => w.kg),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 5,
+            pointBackgroundColor: '#10b981'
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // --- 3) Workout frequency (last 7 days) ---
+      const workoutData = DB.getWorkouts(user.email);
+      const wPerDay = last7.map(d => workoutData.filter(w => w.date === d).length);
+
+      new Chart(document.getElementById('workoutChart'), {
+        type: 'bar',
+        data: {
+          labels: last7.map(d => d.slice(5)),
+          datasets: [{
+            label: 'Workouts',
+            data: wPerDay,
+            backgroundColor: '#9b59b6',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      // --- 4) Macros for today ---
+      const todayFoods = foodData.filter(f => f.date === today);
+      const macroP = todayFoods.reduce((a,f) => a+f.protein, 0);
+      const macroC = todayFoods.reduce((a,f) => a+f.carbs, 0);
+      const macroF = todayFoods.reduce((a,f) => a+f.fat, 0);
+
+      new Chart(document.getElementById('macroChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Protein', 'Carbs', 'Fat'],
+          datasets: [{
+            data: [macroP, macroC, macroF],
+            backgroundColor: ['#10b981', '#f39c12', '#9b59b6'],
+            borderWidth: 2,
+            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // --- Recent activity ---
+      const activities = [];
+      foodData.slice(-5).forEach(f => activities.push({
+        type: 'food', icon: '🍎', text: `${f.meal}: ${f.name} (${f.grams}g) — ${f.cal} kcal`, date: f.date
+      }));
+      workoutData.slice(-5).forEach(w => activities.push({
+        type: 'workout', icon: '🏋️', text: `${w.exercise} — ${w.sets}x${w.reps} ${w.weight>0?'@'+w.weight+'kg':''}`, date: w.date
+      }));
+      activities.sort((a,b) => b.date.localeCompare(a.date));
+
+      const recent = document.getElementById('recentActivity');
+      if (!activities.length) {
+        recent.innerHTML = '<p class="text-muted">No activity yet. Start by adding a <a href="workout.html">workout</a> or <a href="calories.html">food</a>!</p>';
+      } else {
+        recent.innerHTML = `<div class="table-wrapper"><table>
+          <thead><tr><th></th><th>Activity</th><th>Date</th></tr></thead>
+          <tbody>${activities.slice(0,10).map(a => `
+            <tr>
+              <td style="font-size:1.4rem;">${a.icon}</td>
+              <td>${a.text}</td>
+              <td class="text-muted">${a.date}</td>
+            </tr>
+          `).join('')}</tbody>
+        </table></div>`;
+      }
+    }
+  </script>
+</body>
+</html>
