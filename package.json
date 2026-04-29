@@ -1,0 +1,26 @@
+{
+  "name": "internetprog",
+  "version": "1.0.0",
+  "description": "Internet Programming dersi için geliştirilmiş, saf HTML/CSS/JavaScript ile yazılmış bir fitness takip uygulamasıdır. Kullanıcılar kayıt olup giriş yaparak antrenman planlarını oluşturabilir, günlük yemek alımlarını kaydedebilir ve ilerlemelerini grafiklerle takip edebilirler.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cantrk21/fitflow.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/cantrk21/fitflow/issues"
+  },
+  "homepage": "https://github.com/cantrk21/fitflow#readme",
+  "dependencies": {
+    "adm-zip": "^0.5.17",
+    "docx": "^9.6.1",
+    "puppeteer": "^24.42.0"
+  }
+}
