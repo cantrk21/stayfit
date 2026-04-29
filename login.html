@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — StayFit</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navbar.js"></script>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="auth-wrapper">
+    <div class="auth-box">
+      <h1>Sign In</h1>
+      <p class="sub">Sign in to your account to continue tracking</p>
+
+      <div id="alert"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="example@mail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required />
+        </div>
+        <button type="submit" class="btn">Sign In</button>
+      </form>
+
+      <p class="alt-link">Don't have an account? <a href="register.html">Sign up</a></p>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script>
+    renderNavbar('login');
+    renderFooter();
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const res = login(email, password);
+      if (!res.ok) {
+        showAlert('alert', res.msg);
+        return;
+      }
+      showAlert('alert', 'Sign in successful! Redirecting...', 'success');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+    });
+  </script>
+</body>
+</html>
