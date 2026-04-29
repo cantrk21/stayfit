@@ -342,3 +342,88 @@ a:hover { color: var(--primary-hover); }
   color: var(--primary);
   margin-bottom: 0.6rem;
 }
+
+/* ============ TABLES ============ */
+.table-wrapper { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+
+tr:hover { background: var(--surface-2); }
+
+/* ============ BADGES & ALERTS ============ */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.badge-primary { background: var(--primary); color: white; }
+.badge-success { background: var(--success); color: white; }
+.badge-accent { background: var(--accent); color: white; }
+
+.alert {
+  padding: 0.9rem 1.2rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.alert-error { background: rgba(231, 76, 60, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+.alert-success { background: rgba(46, 204, 113, 0.15); color: var(--success); border: 1px solid var(--success); }
+.alert-info { background: rgba(52, 152, 219, 0.15); color: #3498db; border: 1px solid #3498db; }
+
+/* ============ CHART WRAPPER ============ */
+.chart-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  box-shadow: var(--shadow);
+  height: 340px;
+}
+
+.chart-box h3 {
+  margin-bottom: 0.8rem;
+  color: var(--text);
+}
+
+/* ============ FOOTER ============ */
+.footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+  font-size: 0.9rem;
+}
+
+/* ============ UTILITIES ============ */
+.flex { display: flex; gap: 1rem; align-items: center; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.mt-1 { margin-top: 1rem; }
+.mt-2 { margin-top: 2rem; }
+.text-muted { color: var(--text-muted); }
+.text-center { text-align: center; }
+.hidden { display: none !important; }
