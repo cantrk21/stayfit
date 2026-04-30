@@ -24,7 +24,7 @@ const para = (children, opts = {}) => new Paragraph({
 
 const h1 = (text) => new Paragraph({
   heading: HeadingLevel.HEADING_1,
-  children: [new TextRun({ text, font: 'Calibri', size: 32, bold: true, color: '1F3864' })],
+  children: [new TextRun({ text, font: 'Calibri', size: 32, bold: true, color: '000000' })],
   spacing: { before: 480, after: 200 },
   pageBreakBefore: true
 });
@@ -119,7 +119,7 @@ const doc = new Document({
     default: { document: { run: { font: 'Calibri', size: 22 } } },
     paragraphStyles: [
       { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { size: 32, bold: true, font: 'Calibri', color: '1F3864' },
+        run: { size: 32, bold: true, font: 'Calibri', color: '000000' },
         paragraph: { spacing: { before: 480, after: 200 }, outlineLevel: 0 } },
       { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true,
         run: { size: 26, bold: true, font: 'Calibri', color: '2E5599' },
@@ -158,7 +158,7 @@ const doc = new Document({
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 },
         children: [new TextRun({ text: 'Internet Programming Project', font: 'Calibri', size: 28 })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 },
-        children: [new TextRun({ text: 'StayFit — Fitness & Workout Tracking Web Application', font: 'Calibri', size: 32, bold: true, color: '1F3864' })] }),
+        children: [new TextRun({ text: 'StayFit — Fitness & Workout Tracking Web Application', font: 'Calibri', size: 32, bold: true, color: '000000' })] }),
 
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 }, children: [new TextRun({ text: '' })] }),
 
@@ -174,7 +174,7 @@ const doc = new Document({
 
       // ============ ABSTRACT ============
       new Paragraph({
-        children: [new TextRun({ text: 'Abstract', font: 'Calibri', size: 32, bold: true, color: '1F3864' })],
+        children: [new TextRun({ text: 'Abstract', font: 'Calibri', size: 32, bold: true, color: '000000' })],
         spacing: { before: 240, after: 240 },
         alignment: AlignmentType.LEFT
       }),
@@ -186,7 +186,7 @@ const doc = new Document({
 
       // ============ TABLE OF CONTENTS ============
       new Paragraph({
-        children: [new TextRun({ text: 'Table of Contents', font: 'Calibri', size: 32, bold: true, color: '1F3864' })],
+        children: [new TextRun({ text: 'Table of Contents', font: 'Calibri', size: 32, bold: true, color: '000000' })],
         spacing: { before: 240, after: 240 }
       }),
       tocItem('1. Introduction', '4'),
@@ -204,7 +204,7 @@ const doc = new Document({
       tocItem('13. References', '32'),
 
       new Paragraph({
-        children: [new TextRun({ text: 'List of Figures', font: 'Calibri', size: 28, bold: true, color: '1F3864' })],
+        children: [new TextRun({ text: 'List of Figures', font: 'Calibri', size: 28, bold: true, color: '000000' })],
         spacing: { before: 480, after: 200 }
       }),
       para(run('Figure 1. Home Page — hero section and feature cards')),
@@ -217,7 +217,7 @@ const doc = new Document({
       para(run('Figure 8. Dashboard — dark theme variant')),
 
       new Paragraph({
-        children: [new TextRun({ text: 'List of Code Listings', font: 'Calibri', size: 28, bold: true, color: '1F3864' })],
+        children: [new TextRun({ text: 'List of Code Listings', font: 'Calibri', size: 28, bold: true, color: '000000' })],
         spacing: { before: 480, after: 200 }
       }),
       para(run('Listing 1. index.html — semantic landing page structure')),
