@@ -12,8 +12,8 @@ const SS = path.join(__dirname, 'screenshots');
 const OUT = path.join(__dirname, 'StayFit_Report.docx');
 
 // =========== HELPERS ===========
-const run = (text, opts = {}) => new TextRun({ text, font: 'Calibri', size: 22, ...opts });
-const bold = (text, opts = {}) => new TextRun({ text, font: 'Calibri', size: 22, bold: true, ...opts });
+const run = (text, opts = {}) => new TextRun({ text, font: 'Times New Roman', size: 22, ...opts });
+const bold = (text, opts = {}) => new TextRun({ text, font: 'Times New Roman', size: 22, bold: true, ...opts });
 
 const para = (children, opts = {}) => new Paragraph({
   children: Array.isArray(children) ? children : [children],
@@ -24,35 +24,35 @@ const para = (children, opts = {}) => new Paragraph({
 
 const h1 = (text) => new Paragraph({
   heading: HeadingLevel.HEADING_1,
-  children: [new TextRun({ text, font: 'Calibri', size: 32, bold: true, color: '000000' })],
+  children: [new TextRun({ text, font: 'Times New Roman', size: 32, bold: true, color: '000000' })],
   spacing: { before: 480, after: 200 },
   pageBreakBefore: true
 });
 
 const h2 = (text) => new Paragraph({
   heading: HeadingLevel.HEADING_2,
-  children: [new TextRun({ text, font: 'Calibri', size: 26, bold: true, color: '2E5599' })],
+  children: [new TextRun({ text, font: 'Times New Roman', size: 26, bold: true, color: '2E5599' })],
   spacing: { before: 280, after: 140 }
 });
 
 const figureCaption = (text) => new Paragraph({
   alignment: AlignmentType.CENTER,
   spacing: { before: 60, after: 240 },
-  children: [new TextRun({ text, font: 'Calibri', size: 20, italics: true, color: '595959' })]
+  children: [new TextRun({ text, font: 'Times New Roman', size: 20, italics: true, color: '595959' })]
 });
 
 const listingCaption = (text) => new Paragraph({
   alignment: AlignmentType.CENTER,
   spacing: { before: 60, after: 240 },
-  children: [new TextRun({ text, font: 'Calibri', size: 20, italics: true, color: '595959' })]
+  children: [new TextRun({ text, font: 'Times New Roman', size: 20, italics: true, color: '595959' })]
 });
 
 const tocItem = (text, page) => new Paragraph({
   spacing: { before: 60, after: 60 },
   children: [
-    new TextRun({ text, font: 'Calibri', size: 22 }),
-    new TextRun({ text: '\t', font: 'Calibri' }),
-    new TextRun({ text: page, font: 'Calibri', size: 22 })
+    new TextRun({ text, font: 'Times New Roman', size: 22 }),
+    new TextRun({ text: '\t', font: 'Times New Roman' }),
+    new TextRun({ text: page, font: 'Times New Roman', size: 22 })
   ],
   tabStops: [{ type: 'right', position: 9000 }]
 });
@@ -83,13 +83,13 @@ function infoRow(label, value) {
         width: { size: 3000, type: WidthType.DXA },
         shading: { fill: 'F2F2F2', type: ShadingType.CLEAR },
         margins: { top: 120, bottom: 120, left: 160, right: 160 },
-        children: [new Paragraph({ children: [new TextRun({ text: label, font: 'Calibri', size: 22, bold: true })] })]
+        children: [new Paragraph({ children: [new TextRun({ text: label, font: 'Times New Roman', size: 22, bold: true })] })]
       }),
       new TableCell({
         borders: cellBorders,
         width: { size: 6000, type: WidthType.DXA },
         margins: { top: 120, bottom: 120, left: 160, right: 160 },
-        children: [new Paragraph({ children: [new TextRun({ text: value, font: 'Calibri', size: 22 })] })]
+        children: [new Paragraph({ children: [new TextRun({ text: value, font: 'Times New Roman', size: 22 })] })]
       })
     ]
   });
@@ -100,10 +100,10 @@ const coverInfoTable = new Table({
   columnWidths: [3000, 6000],
   rows: [
     infoRow('Student Name', 'Can Türk'),
-    infoRow('Student Number', '[Your Student Number]'),
-    infoRow('Course Code', '[Course Code]'),
+    infoRow('Student Number', '220513592'),
+    infoRow('Course Code', 'SWE402'),
     infoRow('Course Title', 'Internet Programming'),
-    infoRow('Instructor', '[Instructor Name]'),
+    infoRow('Instructor', 'Assist. Prof. F. Kuzey Edeş Huyal'),
     infoRow('Project Type', 'Final Term Project'),
     infoRow('Due Date', '30 April 2026'),
     infoRow('Academic Term', 'Spring 2026'),
@@ -116,13 +116,13 @@ const doc = new Document({
   creator: 'Can Türk',
   title: 'StayFit — Internet Programming Project Report',
   styles: {
-    default: { document: { run: { font: 'Calibri', size: 22 } } },
+    default: { document: { run: { font: 'Times New Roman', size: 22 } } },
     paragraphStyles: [
       { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { size: 32, bold: true, font: 'Calibri', color: '000000' },
+        run: { size: 32, bold: true, font: 'Times New Roman', color: '000000' },
         paragraph: { spacing: { before: 480, after: 200 }, outlineLevel: 0 } },
       { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { size: 26, bold: true, font: 'Calibri', color: '2E5599' },
+        run: { size: 26, bold: true, font: 'Times New Roman', color: '2E5599' },
         paragraph: { spacing: { before: 280, after: 140 }, outlineLevel: 1 } }
     ]
   },
@@ -138,8 +138,8 @@ const doc = new Document({
         children: [new Paragraph({
           alignment: AlignmentType.CENTER,
           children: [
-            new TextRun({ text: 'Page ', font: 'Calibri', size: 18, color: '888888' }),
-            new TextRun({ children: [PageNumber.CURRENT], font: 'Calibri', size: 18, color: '888888' })
+            new TextRun({ text: 'Page ', font: 'Times New Roman', size: 18, color: '888888' }),
+            new TextRun({ children: [PageNumber.CURRENT], font: 'Times New Roman', size: 18, color: '888888' })
           ]
         })]
       })
@@ -147,18 +147,18 @@ const doc = new Document({
     children: [
       // ============ COVER PAGE ============
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1200 },
-        children: [new TextRun({ text: 'ALTINBAŞ UNIVERSITY', font: 'Calibri', size: 36, bold: true })] }),
+        children: [new TextRun({ text: 'ALTINBAŞ UNIVERSITY', font: 'Times New Roman', size: 36, bold: true })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120 },
-        children: [new TextRun({ text: 'School of Engineering and Natural Sciences', font: 'Calibri', size: 26 })] }),
+        children: [new TextRun({ text: 'School of Engineering and Natural Sciences', font: 'Times New Roman', size: 26 })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 },
-        children: [new TextRun({ text: 'Department of Software Engineering', font: 'Calibri', size: 26 })] }),
+        children: [new TextRun({ text: 'Department of Software Engineering', font: 'Times New Roman', size: 26 })] }),
 
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1200 },
-        children: [new TextRun({ text: '[Course Code]', font: 'Calibri', size: 32, bold: true })] }),
+        children: [new TextRun({ text: 'SWE402', font: 'Times New Roman', size: 32, bold: true })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80 },
-        children: [new TextRun({ text: 'Internet Programming Project', font: 'Calibri', size: 28 })] }),
+        children: [new TextRun({ text: 'Internet Programming Project', font: 'Times New Roman', size: 28 })] }),
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200 },
-        children: [new TextRun({ text: 'StayFit — Fitness & Workout Tracking Web Application', font: 'Calibri', size: 32, bold: true, color: '000000' })] }),
+        children: [new TextRun({ text: 'StayFit — Fitness & Workout Tracking Web Application', font: 'Times New Roman', size: 32, bold: true, color: '000000' })] }),
 
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 }, children: [new TextRun({ text: '' })] }),
 
@@ -168,13 +168,13 @@ const doc = new Document({
       coverInfoTable,
 
       new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 800 },
-        children: [new TextRun({ text: 'Istanbul · April 2026', font: 'Calibri', size: 24, italics: true })] }),
+        children: [new TextRun({ text: 'Istanbul · April 2026', font: 'Times New Roman', size: 24, italics: true })] }),
 
       new Paragraph({ children: [new PageBreak()] }),
 
       // ============ ABSTRACT ============
       new Paragraph({
-        children: [new TextRun({ text: 'Abstract', font: 'Calibri', size: 32, bold: true, color: '000000' })],
+        children: [new TextRun({ text: 'Abstract', font: 'Times New Roman', size: 32, bold: true, color: '000000' })],
         spacing: { before: 240, after: 240 },
         alignment: AlignmentType.LEFT
       }),
@@ -186,7 +186,7 @@ const doc = new Document({
 
       // ============ TABLE OF CONTENTS ============
       new Paragraph({
-        children: [new TextRun({ text: 'Table of Contents', font: 'Calibri', size: 32, bold: true, color: '000000' })],
+        children: [new TextRun({ text: 'Table of Contents', font: 'Times New Roman', size: 32, bold: true, color: '000000' })],
         spacing: { before: 240, after: 240 }
       }),
       tocItem('1. Introduction', '4'),
@@ -204,7 +204,7 @@ const doc = new Document({
       tocItem('13. References', '32'),
 
       new Paragraph({
-        children: [new TextRun({ text: 'List of Figures', font: 'Calibri', size: 28, bold: true, color: '000000' })],
+        children: [new TextRun({ text: 'List of Figures', font: 'Times New Roman', size: 28, bold: true, color: '000000' })],
         spacing: { before: 480, after: 200 }
       }),
       para(run('Figure 1. Home Page — hero section and feature cards')),
@@ -217,7 +217,7 @@ const doc = new Document({
       para(run('Figure 8. Dashboard — dark theme variant')),
 
       new Paragraph({
-        children: [new TextRun({ text: 'List of Code Listings', font: 'Calibri', size: 28, bold: true, color: '000000' })],
+        children: [new TextRun({ text: 'List of Code Listings', font: 'Times New Roman', size: 28, bold: true, color: '000000' })],
         spacing: { before: 480, after: 200 }
       }),
       para(run('Listing 1. index.html — semantic landing page structure')),
