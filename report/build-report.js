@@ -201,6 +201,7 @@ const doc = new Document({
       tocItem('10. Charts and Data Visualisation', '26'),
       tocItem('11. Challenges, Decisions, and Reflections', '28'),
       tocItem('12. Conclusion and Future Work', '30'),
+      tocItem('13. References', '32'),
 
       new Paragraph({
         children: [new TextRun({ text: 'List of Figures', font: 'Calibri', size: 28, bold: true, color: '1F3864' })],
@@ -384,6 +385,31 @@ const doc = new Document({
       para(run('During development, industry-standard practices such as modular code writing, the DRY (Don\'t Repeat Yourself) principle, user-experience-first design, and disciplined version control (Git) have been embraced. The fact that an application built entirely on top of localStorage, with no server at all, can be this comprehensive demonstrates the technical value of the project.')),
       para(run('Several improvements are reasonable as future work. First, integration with a real backend (PHP + MySQL or Node.js + PostgreSQL) would enable cross-device synchronisation. Second, social features such as following other users, sharing workouts, and weekly challenges would add a motivational dimension. Third, links to exercise video tutorials embedded in each workout entry would make the planner more useful for beginners. Fourth, multi-language support — at minimum English and Turkish — would broaden the audience. None of these are needed for the current term project, but each is a clear evolution path.')),
       para(run('Thank you for reading this report.')),
+
+      // ============ 13. REFERENCES ============
+      h1('13. References'),
+      para(run('All sources below were consulted during the design and implementation phases of the project. References are listed in IEEE style, ordered by their first appearance in the report.')),
+      para([bold('[1] '), run('Mozilla Developer Network, "HTML — HyperText Markup Language," MDN Web Docs, 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/HTML. [Accessed: 28-Apr-2026].')]),
+      para([bold('[2] '), run('World Wide Web Consortium (W3C), "HTML Living Standard," WHATWG, 2026. [Online]. Available: https://html.spec.whatwg.org/. [Accessed: 28-Apr-2026].')]),
+      para([bold('[3] '), run('Mozilla Developer Network, "Using CSS custom properties (variables)," MDN Web Docs, 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties. [Accessed: 28-Apr-2026].')]),
+      para([bold('[4] '), run('Mozilla Developer Network, "CSS Grid Layout," MDN Web Docs, 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Grid_Layout. [Accessed: 28-Apr-2026].')]),
+      para([bold('[5] '), run('Mozilla Developer Network, "CSS Flexible Box Layout," MDN Web Docs, 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Flexible_Box_Layout. [Accessed: 28-Apr-2026].')]),
+      para([bold('[6] '), run('Mozilla Developer Network, "Window.localStorage," MDN Web Docs, 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage. [Accessed: 28-Apr-2026].')]),
+      para([bold('[7] '), run('Mozilla Developer Network, "JavaScript Reference," MDN Web Docs, 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference. [Accessed: 28-Apr-2026].')]),
+      para([bold('[8] '), run('ECMA International, "ECMAScript 2022 Language Specification (ECMA-262, 13th edition)," 2022. [Online]. Available: https://www.ecma-international.org/publications-and-standards/standards/ecma-262/. [Accessed: 28-Apr-2026].')]),
+      para([bold('[9] '), run('Chart.js Contributors, "Chart.js Documentation v4.4," 2026. [Online]. Available: https://www.chartjs.org/docs/latest/. [Accessed: 25-Apr-2026].')]),
+      para([bold('[10] '), run('J. A. Harris and F. G. Benedict, "A Biometric Study of Basal Metabolism in Man," Carnegie Institution of Washington, Publication No. 279, 1919.')]),
+      para([bold('[11] '), run('A. M. Roza and H. M. Shizgal, "The Harris Benedict equation reevaluated: resting energy requirements and the body cell mass," The American Journal of Clinical Nutrition, vol. 40, no. 1, pp. 168–182, 1984.')]),
+      para([bold('[12] '), run('World Health Organization, "Body mass index — BMI," WHO Europe, 2026. [Online]. Available: https://www.who.int/europe/health-topics/obesity. [Accessed: 26-Apr-2026].')]),
+      para([bold('[13] '), run('S. Chacon and B. Straub, Pro Git, 2nd ed. Apress, 2014. [Online]. Available: https://git-scm.com/book/en/v2. [Accessed: 28-Apr-2026].')]),
+      para([bold('[14] '), run('GitHub Inc., "GitHub Docs — Repositories," 2026. [Online]. Available: https://docs.github.com/en/repositories. [Accessed: 28-Apr-2026].')]),
+      para([bold('[15] '), run('E. Marcotte, "Responsive Web Design," A List Apart, May 2010. [Online]. Available: https://alistapart.com/article/responsive-web-design/. [Accessed: 27-Apr-2026].')]),
+      para([bold('[16] '), run('S. Krug, Don\'t Make Me Think, Revisited: A Common Sense Approach to Web Usability, 3rd ed. New Riders, 2014.')]),
+      para([bold('[17] '), run('A. Hunt and D. Thomas, The Pragmatic Programmer: Your Journey to Mastery, 20th anniv. ed. Addison-Wesley, 2019.')]),
+      para([bold('[18] '), run('R. T. Fielding, "Architectural Styles and the Design of Network-based Software Architectures," Ph.D. dissertation, Univ. of California, Irvine, CA, USA, 2000.')]),
+      para([bold('[19] '), run('Web Hypertext Application Technology Working Group (WHATWG), "Storage Living Standard," 2026. [Online]. Available: https://storage.spec.whatwg.org/. [Accessed: 28-Apr-2026].')]),
+      para([bold('[20] '), run('Visual Studio Code Team, "Visual Studio Code Documentation," Microsoft, 2026. [Online]. Available: https://code.visualstudio.com/docs. [Accessed: 28-Apr-2026].')]),
+
       para([new TextRun({ text: '' })]),
       para([bold('Signature: '), run('__________________________________')]),
     ]
